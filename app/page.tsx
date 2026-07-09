@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { Spinner } from "@/components/ui/Spinner";
 import { useAuth } from "@/contexts/AuthContext";
+import { AppRoute } from "@/lib/enums";
 
 export default function HomePage() {
   const router = useRouter();
@@ -12,7 +13,7 @@ export default function HomePage() {
 
   useEffect(() => {
     if (isLoading) return;
-    router.replace(token ? "/dashboard" : "/login");
+    router.replace(token ? AppRoute.Dashboard : AppRoute.Login);
   }, [token, isLoading, router]);
 
   return (

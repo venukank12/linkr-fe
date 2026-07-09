@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { VisitorInit } from "@/components/VisitorInit";
+import { AppInit } from "@/components/AppInit";
 import { AuthProvider } from "@/contexts/AuthContext";
 
 import "./globals.css";
@@ -15,7 +15,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <AuthProvider>
-          <VisitorInit />
+          <AppInit />
           {children}
         </AuthProvider>
       </body>

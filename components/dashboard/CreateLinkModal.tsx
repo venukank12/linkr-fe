@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
 
 import { AliasInput } from "@/components/links/AliasInput";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { createLink } from "@/lib/linkApi";
 import type { Link } from "@/lib/types";
+import { createLinkSchema, type CreateLinkFormValues } from "@/lib/validation/schemas";
 
 type CreateLinkModalProps = {
   token: string;
@@ -15,26 +18,36 @@ type CreateLinkModalProps = {
 };
 
 export function CreateLinkModal({ token, onClose, onCreated }: CreateLinkModalProps) {
-  const [originalUrl, setOriginalUrl] = useState("");
-  const [alias, setAlias] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [createdLink, setCreatedLink] = useState<Link | null>(null);
 
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setError("");
-    setLoading(true);
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<CreateLinkFormValues>({
+    resolver: yupResolver(createLinkSchema),
+    defaultValues: { originalUrl: "", alias: "" },
+  });
+
+  const aliasValue = watch("alias") ?? "";
+
+  const onSubmit = handleSubmit(async (data) => {
+    setSubmitError("");
     try {
-      const link = await createLink(token, originalUrl, alias.trim() || undefined);
+      const link = await createLink(
+        token,
+        data.originalUrl,
+        data.alias?.trim() || undefined,
+      );
       setCreatedLink(link);
       onCreated(link);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create link");
-    } finally {
-      setLoading(false);
+      setSubmitError(err instanceof Error ? err.message : "Failed to create link");
     }
-  };
+  });
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
@@ -52,18 +65,22 @@ export function CreateLinkModal({ token, onClose, onCreated }: CreateLinkModalPr
             <Button className="w-full" onClick={onClose}>Done</Button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={onSubmit} className="space-y-4">
             <Input
               label="Original URL"
               placeholder="https://example.com/long-page"
-              value={originalUrl}
-              onChange={(e) => setOriginalUrl(e.target.value)}
-              required
+              error={errors.originalUrl?.message}
+              {...register("originalUrl")}
             />
-            <AliasInput token={token} value={alias} onChange={setAlias} />
-            {error && <p className="text-sm text-red-600">{error}</p>}
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Creating..." : "Create link"}
+            <AliasInput
+              token={token}
+              value={aliasValue}
+              onChange={(value) => setValue("alias", value, { shouldValidate: true })}
+              error={errors.alias?.message}
+            />
+            {submitError && <p className="text-sm text-red-600">{submitError}</p>}
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? "Creating..." : "Create link"}
             </Button>
           </form>
         )}

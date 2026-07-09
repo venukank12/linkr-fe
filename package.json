@@ -10,12 +10,17 @@
   },
   "dependencies": {
     "@fingerprintjs/fingerprintjs": "^4.6.2",
+    "@hookform/resolvers": "^5.4.0",
     "next": "^15.3.3",
+    "numeral": "^2.0.6",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "react-hook-form": "^7.81.0",
+    "yup": "^1.7.1"
   },
   "devDependencies": {
     "@types/node": "^22.15.21",
+    "@types/numeral": "^2.0.5",
     "@types/react": "^19.1.4",
     "@types/react-dom": "^19.1.5",
     "autoprefixer": "^10.4.21",

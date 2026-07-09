@@ -1,34 +1,42 @@
 "use client";
 
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/contexts/AuthContext";
 import { demoCredentials } from "@/lib/auth";
+import { loginSchema, type LoginFormValues } from "@/lib/validation/schemas";
 
 export function LoginForm() {
   const { login } = useAuth();
-  const [email, setEmail] = useState(demoCredentials.email);
-  const [password, setPassword] = useState(demoCredentials.password);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setError("");
-    setLoading(true);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormValues>({
+    resolver: yupResolver(loginSchema),
+    defaultValues: demoCredentials,
+  });
+
+  const onSubmit = handleSubmit(async (data) => {
+    setSubmitError("");
     try {
-      await login(email, password);
+      await login(data.email, data.password);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
-    } finally {
-      setLoading(false);
+      setSubmitError(err instanceof Error ? err.message : "Login failed");
     }
-  };
+  });
 
   return (
-    <form onSubmit={handleSubmit} className="w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+    <form
+      onSubmit={onSubmit}
+      className="w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-8 shadow-sm"
+    >
       <div className="space-y-1 text-center">
         <h1 className="text-2xl font-semibold">Linkr</h1>
         <p className="text-sm text-slate-500">Sign in to manage your short links</p>
@@ -37,22 +45,20 @@ export function LoginForm() {
       <Input
         label="Email"
         type="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        required
+        error={errors.email?.message}
+        {...register("email")}
       />
       <Input
         label="Password"
         type="password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        required
+        error={errors.password?.message}
+        {...register("password")}
       />
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {submitError && <p className="text-sm text-red-600">{submitError}</p>}
 
-      <Button type="submit" className="w-full" disabled={loading}>
-        {loading ? "Signing in..." : "Sign in"}
+      <Button type="submit" className="w-full" disabled={isSubmitting}>
+        {isSubmitting ? "Signing in..." : "Sign in"}
       </Button>
     </form>
   );

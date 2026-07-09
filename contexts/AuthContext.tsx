@@ -3,6 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { AppRoute } from "@/lib/enums";
+
 import { clearAuth, getStoredEmail, getStoredToken, storeAuth } from "@/lib/auth";
 import { login as loginRequest } from "@/lib/linkApi";
 
@@ -33,14 +35,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     storeAuth(response.token, response.email);
     setToken(response.token);
     setEmail(response.email);
-    router.push("/dashboard");
+    router.push(AppRoute.Dashboard);
   }, [router]);
 
   const logout = useCallback(() => {
     clearAuth();
     setToken(null);
     setEmail(null);
-    router.push("/login");
+    router.push(AppRoute.Login);
   }, [router]);
 
   const value = useMemo(

@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/Card";
+import { formatCount } from "@/lib/formatCount";
 import type { AnalyticsOverview } from "@/lib/types";
 
 type AnalyticsCardsProps = {
@@ -18,7 +19,7 @@ export function AnalyticsCards({ data }: AnalyticsCardsProps) {
       {metrics.map((metric) => (
         <Card key={metric.key}>
           <p className="text-sm text-slate-500">{metric.label}</p>
-          <p className="mt-2 text-3xl font-semibold">{data[metric.key].toLocaleString()}</p>
+          <p className="mt-2 text-3xl font-semibold">{formatCount(data[metric.key])}</p>
         </Card>
       ))}
     </div>

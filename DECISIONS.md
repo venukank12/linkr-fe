@@ -50,7 +50,7 @@ All API calls use the built-in `fetch` via a thin `apiRequest` wrapper.
 ## 3. Async click recording (frontend role)
 
 The frontend does not record redirect clicks directly. Its role:
-- Initialize visitor ID early via `VisitorInit` in root layout.
+- Initialize visitor ID early via `useVisitorInit` hook in `AppInit`.
 - Sync visitor ID to cookie for backend redirect requests.
 
 Redirect recording is entirely backend async. The dashboard only reads aggregated stats via API.
@@ -69,4 +69,16 @@ Redirect recording is entirely backend async. The dashboard only reads aggregate
 
 ## 5. AI tooling usage
 
-TBD — to be completed after build is finished.
+The initial scaffold was generated with AI assistance (Cursor). After the first build, I amended the following areas where the AI defaults were overridden for better maintainability and UX:
+
+1. **react-hook-form + Yup** — Replaced manual `useState` form handling in `LoginForm` and `CreateLinkModal` with `react-hook-form` and `yupResolver`. The AI's separate-state approach worked for v1 but was harder to extend; schema-based validation is more consistent.
+
+2. **Auth route guards** — Added `useGuestOnly` hook and `GuestOnlyPage` so authenticated users visiting `/login` are redirected to `/dashboard`. The AI scaffold only guarded the dashboard side.
+
+3. **`useVisitorInit` hook** — Replaced the `VisitorInit` component with a reusable `useVisitorInit` hook called from `AppInit`. Same behavior, cleaner separation of side-effect logic from rendering.
+
+4. **`AliasAvailabilityStatus` enum + switch** — Replaced inline string unions and `&&` conditional badge rendering in `AliasInput` with a typed enum and `switch`-based badge rendering via a config map.
+
+5. **numeral** — Analytics cards use `numeral` (`formatCount`) for compact display (e.g. `1000` → `1k`, `1500` → `1.5k`) instead of raw `toLocaleString()`.
+
+These were deliberate overrides of the initial AI suggestions, not blind acceptance of generated code.
